@@ -1692,6 +1692,18 @@ function parsearFecha(fechaStr) {
     return new Date(y, m - 1, d);
 }
 
+function normalizarFechaClave(fechaStr) {
+    if (!fechaStr) return "";
+    const partes = String(fechaStr).trim().split('/').map(n => Number(n));
+    if (partes.length !== 3 || partes.some(Number.isNaN)) return String(fechaStr).trim();
+    return `${partes[0]}/${partes[1]}/${partes[2]}`;
+}
+
+function normalizarTextoClave(texto) {
+    if (!texto) return "";
+    return String(texto).trim().replace(/\s+/g, " ").toLowerCase();
+}
+
 window.cambiarPestaña = function(periodoNum, grupo) {
     const prefijo = `p${periodoNum}`;
     const contenedor = document.getElementById(`acordeon-p${periodoNum}`);
@@ -1883,7 +1895,8 @@ function llenarMatrizPeriodo(periodoNum, inicioStr, finStr, diaTarget, grupoNomb
 
     let headersHtml = `<th class="sortable" onclick="ordenarTabla(${periodoNum}, '${grupoNombre}', 'socio')">Socios${flechaSocio}</th>`;
     fechas.forEach(f => {
-        headersHtml += `<th>${f}</th>`;
+        const fechaSinCero = f.replace(/^0/, '');
+        headersHtml += `<th>${fechaSinCero}</th>`;
     });
     headersHtml += `<th class="sortable" style="text-align: center;" onclick="ordenarTabla(${periodoNum}, '${grupoNombre}', 'pctTotal')">% Asistencia total${flechaTotal}</th>`;
     headersHtml += `<th class="sortable" style="text-align: center;" onclick="ordenarTabla(${periodoNum}, '${grupoNombre}', 'pctParcial')">% Asistencia parcial${flechaParcial}</th>`;
@@ -1919,7 +1932,13 @@ function llenarMatrizPeriodo(periodoNum, inicioStr, finStr, diaTarget, grupoNomb
             diasValidosTotal++;
             if (fechaObj <= hoy) diasValidosParcial++;
 
-            let asistio = fichajes.some(item => limpiarNombreGrupo(item.nombre) === socio && item.fecha === f);
+            const socioClave = normalizarTextoClave(socio);
+            const fechaClave = normalizarFechaClave(f);
+            let asistio = fichajes.some(item => {
+                const itemNombreClave = normalizarTextoClave(limpiarNombreGrupo(item.nombre));
+                const itemFechaClave = normalizarFechaClave(item.fecha);
+                return itemNombreClave === socioClave && itemFechaClave === fechaClave;
+            });
 
             if (asistio) {
                 asistenciasTotal++;
