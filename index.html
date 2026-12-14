@@ -1400,7 +1400,7 @@ details.container[open] summary {
 
                 <!-- BLOQUE 2: Altas, bajas y cambios -->
                 <div class="seccion-gestion-bloque">
-                    <h3>👥 Altas, bajas y cambios de socios</h3>
+                    <h3>👥 Alta, edición, baja y cambios de socios</h3>
                     <form id="formSocio" onsubmit="guardarSocio(event)">
                         <div class="filtros-grid">
                             <div>
@@ -1665,8 +1665,8 @@ function generarFechasPeriodo(fechaInicioStr, fechaFinStr, diaSemanaTarget, tipo
     let curr = new Date(aI, mI - 1, dI);
     let fin = new Date(aF, mF - 1, dF);
 
-    let navidadInicio = new Date(2026, 11, 21);
-    let navidadFin = new Date(2027, 0, 10);
+    let navidadInicio = new Date(2026, 11, 23);
+    let navidadFin = new Date(2027, 0, 6);
 
     while (curr <= fin) {
         let diaStr = curr.getDay(); 
